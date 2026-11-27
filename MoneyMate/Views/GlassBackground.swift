@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 紫色流光背景：明亮通透，深浅模式同构自适应，确保液态玻璃高通透感
+/// 香槟金流光背景：明亮通透，深浅模式自适应，并保持液态玻璃层次
 struct GlassBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 

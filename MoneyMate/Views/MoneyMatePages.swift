@@ -505,7 +505,7 @@ struct StatsPage: View {
         .frame(maxWidth: .infinity)
         .glassPanel(Radius.card, strong: true)
         .auraBorder(cornerRadius: Radius.card)
-        .purpleBreathingBacklight(cornerRadius: Radius.card)
+        .brandBreathingBacklight(cornerRadius: Radius.card)
         .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .onTapGesture {
             Haptics.tap()
@@ -540,7 +540,7 @@ struct StatsPage: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(Radius.card, strong: true)
-        .purpleBreathingBacklight(cornerRadius: Radius.card)
+        .brandBreathingBacklight(cornerRadius: Radius.card)
         .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .onTapGesture {
             Haptics.tap()
@@ -575,7 +575,7 @@ struct StatsPage: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(Radius.card, strong: true)
-        .purpleBreathingBacklight(cornerRadius: Radius.card)
+        .brandBreathingBacklight(cornerRadius: Radius.card)
         .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .onTapGesture {
             Haptics.tap()
@@ -595,7 +595,7 @@ struct StatsPage: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(Radius.card, strong: true)
-        .purpleBreathingBacklight(cornerRadius: Radius.card)
+        .brandBreathingBacklight(cornerRadius: Radius.card)
         .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .onTapGesture {
             Haptics.tap()

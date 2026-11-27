@@ -658,7 +658,7 @@ struct HomePage: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .clearLiquidGlass(cornerRadius: 28)
-        .purpleBreathingBacklight(cornerRadius: 28)
+        .brandBreathingBacklight(cornerRadius: 28)
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .onTapGesture {
             Haptics.tap()

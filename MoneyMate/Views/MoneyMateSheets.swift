@@ -1739,7 +1739,7 @@ struct DetailSheet: View {
         .padding(20)
         .frame(maxWidth: .infinity)
         .glassPanel(Radius.card, strong: true)
-        .purpleBreathingBacklight(cornerRadius: Radius.card)
+        .brandBreathingBacklight(cornerRadius: Radius.card)
     }
 
     /// 所属账户 / 转账双方

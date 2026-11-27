@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - 紫色主题色板（全局统一，WCAG AA 双模式同构）
+// MARK: - 黑金主题色板（全局统一，深浅模式语义一致）
 
 enum Palette {
     /// 深浅色自适应颜色：浅色分支与原有配色完全一致，只额外提供深色变体
@@ -15,7 +15,7 @@ enum Palette {
         })
     }
 
-    // MARK: - 紫晶黑金（obsidian + champagne）双模式语义色彩
+    // MARK: - 黑金（obsidian + champagne）双模式语义色彩
     /// 主文本与核心金额：深色暖白 #F2EFE9，浅色曜黑 #17140E
     static let textPrimary = adaptive(
         light: (23/255.0, 20/255.0, 14/255.0),
@@ -70,7 +70,7 @@ enum Palette {
     /// 背景光斑用的浅色块
     static let blobLight = adaptive(light: (1, 1, 1), dark: (58/255.0, 52/255.0, 42/255.0))
 
-    // MARK: - 紫晶黑金设计令牌
+    // MARK: - 黑金设计令牌
     static let obsidianBlack = Color(red: 8/255.0, green: 8/255.0, blue: 10/255.0)      // #08080A
     static let amethystDeep = Color(red: 20/255.0, green: 20/255.0, blue: 23/255.0)     // #141417
     static let neonViolet = Color(red: 201/255.0, green: 168/255.0, blue: 106/255.0)    // #C9A86A
@@ -286,11 +286,11 @@ struct ClearLiquidGlassModifier: ViewModifier {
                     )
                     .allowsHitTesting(false)
             }
-            // 离屏渲染与阴影合并：精简卡片四周弥散投影，合并为一层柔和紫晶阴影，彻底根治卡顿掉帧
+            // 合并卡片投影为单层暖调阴影，避免高频列表中的过度离屏效果
             .shadow(
                 color: colorScheme == .dark
                     ? Color.black.opacity(0.36)
-                    : Color(red: 0.30, green: 0.20, blue: 0.45).opacity(0.08),
+                    : Color(red: 0.18, green: 0.14, blue: 0.08).opacity(0.06),
                 radius: 8,
                 x: 0,
                 y: 3
@@ -422,7 +422,7 @@ struct KeypadItemButton: View {
                         .fill(
                             colorScheme == .dark
                                 ? LinearGradient(
-                                    colors: [Color.white.opacity(0.12), Palette.neonViolet.opacity(0.16), Color(red: 0.12, green: 0.06, blue: 0.22).opacity(0.6)],
+                                    colors: [Color.white.opacity(0.12), Palette.neonViolet.opacity(0.12), Palette.amethystDeep.opacity(0.72)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -494,8 +494,8 @@ struct QuickActionsKeypad: View {
 
 /// 兼容老接口
 
-// MARK: - 4. 3D 立体切面紫晶宝石按键 (DiamondJewelFab)
-/// 顶部边缘清晰镜面高光，中心纯白符号微凸，按键四周投射扩散的紫罗兰色背光阴影
+// MARK: - 4. 3D 立体切面香槟金宝石按键 (DiamondJewelFab)
+/// 顶部边缘镜面高光与微凸符号，四周使用克制的香槟金背光
 
 struct DiamondJewelFab: View {
     let action: () -> Void
@@ -503,14 +503,14 @@ struct DiamondJewelFab: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                // 四周扩散的紫罗兰色背光阴影
+                // 四周克制的金色背光阴影
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color.clear)
                     .frame(width: 54, height: 54)
                     .rotationEffect(.degrees(45))
                     .blur(radius: 0)
 
-                // 3D 切面紫晶宝石主体
+                // 3D 切面香槟金宝石主体
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -563,7 +563,7 @@ struct AmberHalo: View {
     }
 }
 
-// MARK: - 6. 四层复合立体紫晶导管与凹槽环形进度仪表盘 (ToroidalGemRing / GlowDoubleRing)
+// MARK: - 6. 四层复合立体宝石导管与凹槽环形进度仪表盘 (ToroidalGemRing / GlowDoubleRing)
 
 struct ToroidalGemRing: View {
     var progress: Double
@@ -834,8 +834,8 @@ struct GlowDoubleRing: View {
 }
 
 
-// MARK: - 紫晶呼吸弥散背光
-struct PurpleBreathingBacklight: ViewModifier {
+// MARK: - 香槟金呼吸弥散背光
+struct BrandBreathingBacklight: ViewModifier {
     var cornerRadius: CGFloat = Radius.card
 
     func body(content: Content) -> some View {
@@ -855,8 +855,8 @@ struct PurpleBreathingBacklight: ViewModifier {
 }
 
 extension View {
-    func purpleBreathingBacklight(cornerRadius: CGFloat = Radius.card) -> some View {
-        self.modifier(PurpleBreathingBacklight(cornerRadius: cornerRadius))
+    func brandBreathingBacklight(cornerRadius: CGFloat = Radius.card) -> some View {
+        self.modifier(BrandBreathingBacklight(cornerRadius: cornerRadius))
     }
 }
 
