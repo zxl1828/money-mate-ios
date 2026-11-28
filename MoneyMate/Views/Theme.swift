@@ -1008,7 +1008,7 @@ struct ScrollRevealModifier: ViewModifier {
             .offset(y: shown || reduceMotion ? 0 : 18)
             .onAppear {
                 guard !shown else { return }
-                let delay = Double(min(index, 10)) * 0.05
+                let delay = Double(min(index, 8)) * 0.035
                 withAnimation(.spring(response: 0.52, dampingFraction: 0.86).delay(delay)) {
                     shown = true
                 }

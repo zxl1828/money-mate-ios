@@ -105,7 +105,7 @@ struct ContentView: View {
         }
         .fontDesign(.rounded)
         .tint(Palette.primary)
-        .animation(.smooth(duration: 0.30), value: tab)
+        .animation(.spring(response: 0.22, dampingFraction: 0.95), value: tab)
         .animation(.easeInOut(duration: 0.25), value: locked)
         .sheet(isPresented: $showAdd) { AddSheet(store: store) }
         .sheet(item: $editing) { tx in AddSheet(store: store, editing: tx) }
@@ -239,7 +239,7 @@ struct ContentView: View {
         guard item != tab else { return }
         Haptics.tap()
         forward = item.rawValue > tab.rawValue
-        withAnimation(.smooth(duration: 0.30)) { tab = item }
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.95)) { tab = item }
     }
 
     @ViewBuilder
@@ -272,7 +272,7 @@ struct ContentView: View {
     // MARK: 轻提示
 
     private func push(_ text: String) {
-        withAnimation(.spring(response: 0.22, dampingFraction: 0.92)) { toast = text }
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) { toast = text }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_700_000_000)
             withAnimation(.easeOut(duration: 0.18)) { toast = nil }
@@ -295,7 +295,10 @@ struct ContentView: View {
                 Spacer()
             }
             .allowsHitTesting(false)
-            .transition(.move(edge: .top).combined(with: .opacity))
+            .transition(.asymmetric(
+                insertion: .move(edge: .top).combined(with: .scale(0.92).combined(with: .opacity)),
+                removal: .opacity
+            ))
         }
     }
 

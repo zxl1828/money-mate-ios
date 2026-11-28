@@ -1083,6 +1083,7 @@ struct SettingsPage: View {
     @State private var showBillImport = false
     @State private var showWebDAV = false
     @State private var showSubscriptionRadar = false
+    @State private var showIdentity = false
     @State private var shareFile: ShareFile?
     @State private var busyText: String?
     @State private var resultAlert: String?
@@ -1149,6 +1150,9 @@ struct SettingsPage: View {
         }
         .sheet(isPresented: $showBillImport) {
             BillImportSheet(store: store)
+        }
+        .sheet(isPresented: $showIdentity) {
+            LedgerIdentitySheet(store: store, toast: toast)
         }
         .sheet(item: $shareFile) { file in
             ShareSheet(items: [file.url])
@@ -1312,27 +1316,98 @@ struct SettingsPage: View {
         resultAlert = ok ? "账本已恢复（\(data.count / 1024) KB）" : "文件无法识别，不是 MoneyMate 备份"
     }
 
+    /// 账户页头部：头像（名字首字）+ 称呼 + 账本身份，点一下进「账本身份」编辑。
     private var profileCard: some View {
-        HStack(spacing: 14) {
-            CoinBuddy(mood: MascotMood.forBudget(store.budgetRatio), size: 50)
-                .frame(width: 80, height: 80)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("我的账本")
-                    .font(.system(.headline, design: .rounded).weight(.bold))
-                    .foregroundStyle(Palette.ink)
-                Text("共 " + String(store.txs.count) + " 笔记录 · 本月记账 " + String(store.activeDays) + " 天")
-                    .font(.caption)
-                    .foregroundStyle(Palette.textSecondary)
-                HStack(spacing: 6) {
-                    TagChip(text: store.baseCurrency.rawValue)
-                    TagChip(text: "离线优先")
+        Button {
+            Haptics.tap()
+            showIdentity = true
+        } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    avatarBubble
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) {
+                            Text(displayName)
+                                .font(.system(.headline, design: .rounded).weight(.bold))
+                                .foregroundStyle(Palette.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Text("账本主人")
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Palette.primary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Palette.primary.opacity(0.13), in: Capsule())
+                        }
+                        Text(store.ledgerName + " · 共 " + String(store.txs.count) + " 笔记录")
+                            .font(.caption)
+                            .foregroundStyle(Palette.ink.opacity(0.6))
+                            .lineLimit(1)
+                        HStack(spacing: 6) {
+                            TagChip(text: store.baseCurrency.rawValue)
+                            TagChip(text: "离线优先")
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    CoinBuddy(mood: MascotMood.forBudget(store.budgetRatio), size: 32)
+                        .frame(width: 42, height: 42)
+                        .allowsHitTesting(false)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Palette.textTertiary)
+                }
+                divider
+                HStack(spacing: 0) {
+                    statTile("连续记账", String(HabitCard.streak(store)) + " 天")
+                    statSeparator
+                    statTile("本月记账", String(store.activeDays) + " 天")
+                    statSeparator
+                    statTile("累计记录", String(store.txs.count) + " 笔")
                 }
             }
-            Spacer(minLength: 0)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassPanel(Radius.card, strong: true)
         }
-        .padding(18)
+        .buttonStyle(GelPressButtonStyle(cornerRadius: Radius.card))
+    }
+
+    private var displayName: String {
+        let trimmed = store.myName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "我" : trimmed
+    }
+
+    private var avatarBubble: some View {
+        Text(String(displayName.prefix(1)))
+            .font(.system(size: 20, weight: .semibold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 56, height: 56)
+            .background(Palette.hero, in: Circle())
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1))
+            .shadow(color: Palette.primaryDeep.opacity(0.30), radius: 14, y: 5)
+            .allowsHitTesting(false)
+    }
+
+    private func statTile(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(value)
+                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(Palette.textSecondary)
+                .lineLimit(1)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassPanel(Radius.card, strong: true)
+    }
+
+    private var statSeparator: some View {
+        Rectangle()
+            .fill(Palette.ink.opacity(0.08))
+            .frame(width: 1, height: 26)
+            .padding(.horizontal, 12)
     }
 
     private var assetCard: some View {
@@ -1532,18 +1607,29 @@ struct SettingsPage: View {
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Text("账本名").font(.caption).foregroundStyle(Palette.textSecondary)
-                TextField("账本名", text: $store.ledgerName)
-                    .textFieldStyle(.plain)
-                    .font(.system(.subheadline, design: .rounded))
+                Image(systemName: "person.text.rectangle")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.primary)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("账本名 / 我的称呼")
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                    Text(store.ledgerName + " · " + displayName)
+                        .font(.caption2)
+                        .foregroundStyle(Palette.textSecondary)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
-                Text("我").font(.caption).foregroundStyle(Palette.textSecondary)
-                TextField("称呼", text: $store.myName)
-                    .textFieldStyle(.plain)
-                    .font(.system(.subheadline, design: .rounded))
-                    .frame(maxWidth: 70)
+                Button {
+                    Haptics.tap()
+                    showIdentity = true
+                } label: {
+                    Text("编辑")
+                        .font(.system(.footnote, design: .rounded).weight(.semibold))
+                        .foregroundStyle(Palette.primary)
+                }
+                .buttonStyle(.plain)
             }
-            .padding(.vertical, 6)
             glassRow(title: "导出共享包给对方", systemImage: "square.and.arrow.up.on.square") {
                 Task { await exportLedgerPackage() }
             }
@@ -1656,6 +1742,128 @@ struct SettingsPage: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel(Radius.card)
+    }
+}
+
+// MARK: - 账本身份（称呼 / 账本名）
+
+struct LedgerIdentitySheet: View {
+    @ObservedObject var store: MoneyStore
+    var toast: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focus: Field?
+
+    private enum Field { case name, ledger }
+
+    @State private var nameDraft = ""
+    @State private var ledgerDraft = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    header
+                    VStack(alignment: .leading, spacing: 12) {
+                        field(title: "我的称呼", placeholder: "例如：林嘉",
+                              text: $nameDraft, field: .name)
+                        divider
+                        field(title: "账本名", placeholder: "例如：家庭账本",
+                              text: $ledgerDraft, field: .ledger)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .glassPanel(Radius.card, strong: true)
+
+                    Text("称呼会写进新记账的「成员」一栏，也会显示在账户页顶部。")
+                        .font(.caption2)
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(20)
+            }
+            .background(GlassBackground())
+            .navigationTitle("账本身份")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                        .font(.system(.subheadline, design: .rounded))
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") { save() }
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(Palette.primary)
+                }
+            }
+            .onAppear {
+                nameDraft = store.myName
+                ledgerDraft = store.ledgerName
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            Text(String((nameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                         ? "我"
+                         : nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)).prefix(1)))
+                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(Palette.hero, in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1))
+                .shadow(color: Palette.primaryDeep.opacity(0.30), radius: 14, y: 5)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("这本账怎么称呼你")
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(Palette.ink)
+                Text("名字只留在这台手机上").font(.caption).foregroundStyle(Palette.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .glassPanel(Radius.tile, strong: true)
+    }
+
+    private func field(title: String, placeholder: String,
+                       text: Binding<String>, field target: Field) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.caption).foregroundStyle(Palette.ink.opacity(0.6))
+            TextField(placeholder, text: text)
+                .textFieldStyle(.plain)
+                .font(.system(.subheadline, design: .rounded))
+                .focused($focus, equals: target)
+                .submitLabel(.done)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .innerTile(Radius.chip, opacity: 0.10)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Palette.ink.opacity(0.08)).frame(height: 1)
+    }
+
+    private func save() {
+        let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ledger = ledgerDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        withAnimation(.spring(response: 0.22, dampingFraction: 0.95)) {
+            store.myName = name.isEmpty ? "我" : name
+            store.ledgerName = ledger.isEmpty ? "我的账本" : ledger
+            syncMyMember()
+        }
+        Haptics.success()
+        toast("账本身份已更新")
+        dismiss()
+    }
+
+    /// 让「共享账本」里标记为自己的成员跟着改称呼
+    private func syncMyMember() {
+        guard let idx = store.members.firstIndex(where: { $0.isMe }) else { return }
+        if store.members[idx].name != store.myName {
+            store.members[idx].name = store.myName
+        }
     }
 }
 
