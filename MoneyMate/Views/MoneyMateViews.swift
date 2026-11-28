@@ -296,7 +296,7 @@ struct ContentView: View {
             }
             .allowsHitTesting(false)
             .transition(.asymmetric(
-                insertion: .move(edge: .top).combined(with: .scale(0.92).combined(with: .opacity)),
+                insertion: .move(edge: .top).combined(with: .scale(scale: 0.92).combined(with: .opacity)),
                 removal: .opacity
             ))
         }
